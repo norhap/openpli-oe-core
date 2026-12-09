@@ -19,9 +19,9 @@ jobs:
       - name: Install BitBake host tools
         run: |
           sudo apt-get -q update
-          sudo apt-get install -y build-essential chrpath cpio diffstat file gawk git \
+          sudo apt-get install -y build-essential chrpath cpio diffstat file gawk gettext git \
             iputils-ping locales python3-git python3-jinja2 python3-pexpect \
-            python3-setuptools python3-subunit socat texinfo unzip wget xz-utils zstd lz4
+            python3-setuptools python3-subunit socat subversion texinfo unzip wget xz-utils zstd lz4
       - name: Parse experimental Enigma2 metadata
         env:
           MACHINE: ${{ matrix.machine }}
@@ -31,7 +31,7 @@ jobs:
           cd build-egl
           . ./env.source
           if ! bitbake -e enigma2 > "$RUNNER_TEMP/enigma2.env"; then
-            cat "$RUNNER_TEMP/enigma2.env"
+            tail -n 120 "$RUNNER_TEMP/enigma2.env"
             exit 1
           fi
           src_uri=$(grep '^SRC_URI=' "$RUNNER_TEMP/enigma2.env")
