@@ -13,7 +13,7 @@ jobs:
       matrix:
         machine: [vuduo4kse, vuultimo4k]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - name: Install BitBake host tools
@@ -30,7 +30,10 @@ jobs:
           printf '\nBBLAYERS += "%s/meta-egl-experimental"\n' "$PWD" >> build-egl/conf/bblayers.conf
           cd build-egl
           . ./env.source
-          bitbake -e enigma2 > "$RUNNER_TEMP/enigma2.env"
+          if ! bitbake -e enigma2 > "$RUNNER_TEMP/enigma2.env"; then
+            cat "$RUNNER_TEMP/enigma2.env"
+            exit 1
+          fi
           src_uri=$(grep '^SRC_URI=' "$RUNNER_TEMP/enigma2.env")
           echo "$src_uri"
           case "$src_uri" in
