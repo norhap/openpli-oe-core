@@ -1,0 +1,30 @@
+# Experimental EGL cross-build
+
+This optional Wrynose layer is for `vuduo4kse` and `vuultimo4k` only. It pins
+the Enigma2 `egl` branch, supplies its additional build dependencies, and
+enables the experimental GLES and Vu+ NXPL code. It omits the Wrynose
+`About.py` patch because that patch targets a different source tree. No EGL
+output is selected; the normal framebuffer remains active.
+
+Use a **separate build directory** on the Linux build host. From the root of
+this repository:
+
+```sh
+make BUILD_DIR="$PWD/build-egl" init
+printf '\nBBLAYERS += "%s/meta-egl-experimental"\n' "$PWD" >> build-egl/conf/bblayers.conf
+cd build-egl
+. ./env.source
+MACHINE=vuduo4kse bitbake -e enigma2 > enigma2-egl-env.txt
+```
+
+Add the layer only once. The normal build directory is not changed, although
+the standard `sources` download cache and `site.conf` are shared. Inspect
+`SRC_URI`, `SRCREV`, `DEPENDS` and `EXTRA_OECONF` in the output before running
+`MACHINE=vuduo4kse bitbake enigma2`. Use `MACHINE=vuultimo4k` for the other
+supported receiver. Update `EGL_ENIGMA2_SRCREV` explicitly when testing a
+newer commit from `egl`.
+
+This preparation is not proof of a successful cross-build or a working NXPL
+ABI. Do not install an experimental build on a receiver before resolving build
+errors and planning a recoverable device test. The fallback and main EGL output
+are not connected.

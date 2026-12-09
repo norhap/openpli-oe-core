@@ -1,0 +1,53 @@
+name: Experimental EGL metadata
+
+on:
+  push:
+    branches: [egl]
+  workflow_dispatch:
+
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [vuduo4kse, vuultimo4k]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install BitBake host tools
+        run: |
+          sudo apt-get -q update
+          sudo apt-get install -y build-essential chrpath cpio diffstat file gawk git \
+            iputils-ping locales python3-git python3-jinja2 python3-pexpect \
+            python3-setuptools python3-subunit socat texinfo unzip wget xz-utils zstd lz4
+      - name: Parse experimental Enigma2 metadata
+        env:
+          MACHINE: ${{ matrix.machine }}
+        run: |
+          make BUILD_DIR="$PWD/build-egl" init
+          printf '\nBBLAYERS += "%s/meta-egl-experimental"\n' "$PWD" >> build-egl/conf/bblayers.conf
+          cd build-egl
+          . ./env.source
+          bitbake -e enigma2 > "$RUNNER_TEMP/enigma2.env"
+          src_uri=$(grep '^SRC_URI=' "$RUNNER_TEMP/enigma2.env")
+          echo "$src_uri"
+          case "$src_uri" in
+            *'git://github.com/norhap/enigma2.git;protocol=https;branch=egl'*) ;;
+            *) echo "Unexpected Enigma2 source"; exit 1 ;;
+          esac
+          case "$src_uri" in
+            *set-oe-branch-to-wrynose.patch*) echo "Incompatible patch is still enabled"; exit 1 ;;
+          esac
+          grep -Fx 'SRCREV="0d4de00fa1eca6d65809861bb9eceea2352b44f7"' "$RUNNER_TEMP/enigma2.env"
+          depends=$(grep '^DEPENDS=' "$RUNNER_TEMP/enigma2.env")
+          echo "$depends"
+          for dependency in harfbuzz libwebp curl virtual/egl virtual/libgles2; do
+            echo "$depends" | grep -Fwq "$dependency"
+          done
+          flags=$(grep '^EXTRA_OECONF=' "$RUNNER_TEMP/enigma2.env")
+          echo "$flags"
+          for flag in --enable-gles-shaders --enable-vuplus-egl-provider --disable-egl-native-tests; do
+            echo "$flags" | grep -Fq -- "$flag"
+          done
