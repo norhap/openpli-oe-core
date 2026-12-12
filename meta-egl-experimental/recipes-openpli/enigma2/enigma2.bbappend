@@ -1,7 +1,7 @@
 # Isolated cross-build of the experimental branch; no EGL output is selected.
 COMPATIBLE_MACHINE = "^(vuduo4kse|vuultimo4k)$"
 ENIGMA2_BRANCH = "egl"
-EGL_ENIGMA2_SRCREV ?= "0d4de00fa1eca6d65809861bb9eceea2352b44f7"
+EGL_ENIGMA2_SRCREV ?= "b32fe7a4644ec17cd29338e360a6d53d8e542737"
 SRCREV:pn-enigma2 = "${EGL_ENIGMA2_SRCREV}"
 
 # The Wrynose About.py patch targets a different Enigma2 and cannot apply here.
