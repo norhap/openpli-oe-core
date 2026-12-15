@@ -2,7 +2,7 @@ name: Experimental EGL metadata
 
 on:
   push:
-    branches: [egl]
+    branches: [egl, 'egl-vupl-*']
   workflow_dispatch:
 
 jobs:
@@ -54,3 +54,21 @@ jobs:
           for flag in --enable-gles-shaders --enable-vuplus-egl-provider --disable-egl-native-tests; do
             echo "$flags" | grep -Fq -- "$flag"
           done
+          if echo "$depends" | grep -Fwq libvupl-vuduo4kse ||
+             echo "$flags" | grep -Fq -- --enable-vupl-egl-provider; then
+            echo "libvupl provider must be disabled by default"
+            exit 1
+          fi
+          printf 'PACKAGECONFIG:append:pn-enigma2 = " vupl-provider"\n' > "$RUNNER_TEMP/vupl.conf"
+          if [ "$MACHINE" = vuduo4kse ]; then
+            bitbake -R "$RUNNER_TEMP/vupl.conf" -e enigma2 > "$RUNNER_TEMP/vupl.env"
+            grep '^DEPENDS=' "$RUNNER_TEMP/vupl.env" | grep -Fwq libvupl-vuduo4kse
+            grep '^RDEPENDS:enigma2=' "$RUNNER_TEMP/vupl.env" | grep -Fwq libvupl-vuduo4kse
+            grep '^EXTRA_OECONF=' "$RUNNER_TEMP/vupl.env" | grep -Fq -- --enable-vupl-egl-provider
+          else
+            if bitbake -R "$RUNNER_TEMP/vupl.conf" -e enigma2 > "$RUNNER_TEMP/vupl.env" 2>&1; then
+              echo "libvupl provider unexpectedly accepted on $MACHINE"
+              exit 1
+            fi
+            grep -Fq 'only validated for vuduo4kse' "$RUNNER_TEMP/vupl.env"
+          fi

@@ -24,6 +24,26 @@ the standard `sources` download cache and `site.conf` are shared. Inspect
 supported receiver. Update `EGL_ENIGMA2_SRCREV` explicitly when testing a
 newer commit from `egl`.
 
+## Optional libvupl provider
+
+The alternative libvupl provider is disabled by default and has only been
+cross-built for `vuduo4kse`. To compile it in an isolated build, use a
+temporary BitBake configuration with a source revision that contains the
+provider, for example:
+
+```bitbake
+ENIGMA2_BRANCH:pn-enigma2 = "egl-status-ci-456575cb"
+EGL_ENIGMA2_SRCREV:pn-enigma2 = "b9af0658a750441e5f281cf3e06572e864059837"
+PACKAGECONFIG:append:pn-enigma2 = " vupl-provider"
+```
+
+Pass this file using `bitbake -R`; retain a separate `TMPDIR` for the
+experiment. The option adds both the build and runtime dependencies on
+`libvupl-vuduo4kse`. The default source revision does not contain this
+provider; enabling it without a compatible revision fails at configure.
+Enabling this option only compiles the provider: it does not select EGL output.
+It does not establish hardware behavior or safe framebuffer recovery.
+
 This preparation is not proof of a successful cross-build or a working NXPL
 ABI. Do not install an experimental build on a receiver before resolving build
 errors and planning a recoverable device test. The fallback and main EGL output
