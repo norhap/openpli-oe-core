@@ -44,8 +44,9 @@ The [first compile attempt](https://github.com/norhap/openpli-oe-core/actions/ru
 failed while fetching a DirectFB driver from a nonexistent archive path,
 before the Qt compile could be verified. The branch now uses the corrected
 OpenPLi archive path over HTTPS. The Duo 4K SE archive downloaded from that
-path matched the existing recipe's SHA-256; a new CI run must still verify the
-fetch and the subsequent compilation.
+path matched the existing recipe's SHA-256. A
+[subsequent CI run](https://github.com/norhap/openpli-oe-core/actions/runs/50403605073)
+passed the DirectFB fetch step; consult that run for the Qt compile result.
 The [next attempt](https://github.com/norhap/openpli-oe-core/actions/runs/50402163244)
 stopped during metadata parsing because a GitHub connection for an unrelated
 plugin timed out. The workflow retries the fetch once for that timeout; other
