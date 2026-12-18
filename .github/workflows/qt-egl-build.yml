@@ -34,9 +34,19 @@ jobs:
           make BUILD_DIR="$PWD/build-qt-cross" BB_NUMBER_THREADS=2 PARALLEL_MAKE=-j2 init
       - name: Fetch DirectFB inputs
         run: |
+          set -o pipefail
           cd build-qt-cross
           . ./env.source
-          bitbake -c fetch directfb
+          for attempt in 1 2; do
+            if bitbake -c fetch directfb 2>&1 | tee "$RUNNER_TEMP/directfb-fetch.log"; then
+              break
+            fi
+            if [ "$attempt" -eq 2 ] || ! grep -Fq 'SSL connection timeout' "$RUNNER_TEMP/directfb-fetch.log"; then
+              exit 1
+            fi
+            echo 'Retrying after a network connection timeout'
+            sleep 15
+          done
       - name: Cross-compile Qt
         run: |
           cd build-qt-cross
