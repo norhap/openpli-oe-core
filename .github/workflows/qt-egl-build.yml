@@ -1,0 +1,42 @@
+name: Experimental Vu+ Qt EGLFS build
+
+on:
+  push:
+    branches: [egl-qt-metadata-456575cb]
+    paths: [.github/workflows/qt-egl-build.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    env:
+      MACHINE: vuduo4kse
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Install BitBake host tools
+        run: |
+          sudo apt-get -q update
+          sudo apt-get install -y build-essential chrpath cpio diffstat file gawk gettext git \
+            iputils-ping locales python3-git python3-jinja2 python3-pexpect \
+            python3-setuptools python3-subunit socat subversion texinfo unzip wget xz-utils zstd lz4
+      - name: Cross-compile Qt
+        run: |
+          make BUILD_DIR="$PWD/build-qt-cross" BB_NUMBER_THREADS=2 PARALLEL_MAKE=-j2 init
+          cd build-qt-cross
+          . ./env.source
+          bitbake -c compile qtbase
+          plugin=$(find "$PWD/tmp/work" -path '*/qtbase/*' -type f \
+            -name 'libqeglfs-libvupl-integration.so' -print -quit)
+          if [ -z "$plugin" ]; then
+            echo 'Qt build did not produce the Vu+ EGLFS integration plugin'
+            exit 1
+          fi
+          file "$plugin"
+          file "$plugin" | grep -Eq 'ELF 32-bit.*ARM'
