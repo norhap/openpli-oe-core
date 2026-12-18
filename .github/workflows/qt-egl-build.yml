@@ -3,7 +3,10 @@ name: Experimental Vu+ Qt EGLFS build
 on:
   push:
     branches: [egl-qt-metadata-456575cb]
-    paths: [.github/workflows/qt-egl-build.yml]
+    paths:
+      - .github/workflows/qt-egl-build.yml
+      - meta-openpli/recipes-graphics/directfb/directfb-vuplus_1.7.7.inc
+      - meta-openpli/recipes-qt/qt5/qtbase_git.bbappend
   workflow_dispatch:
 
 permissions:
@@ -26,9 +29,16 @@ jobs:
           sudo apt-get install -y build-essential chrpath cpio diffstat file gawk gettext git \
             iputils-ping locales python3-git python3-jinja2 python3-pexpect \
             python3-setuptools python3-subunit socat subversion texinfo unzip wget xz-utils zstd lz4
-      - name: Cross-compile Qt
+      - name: Prepare isolated build
         run: |
           make BUILD_DIR="$PWD/build-qt-cross" BB_NUMBER_THREADS=2 PARALLEL_MAKE=-j2 init
+      - name: Fetch DirectFB inputs
+        run: |
+          cd build-qt-cross
+          . ./env.source
+          bitbake -c fetch directfb
+      - name: Cross-compile Qt
+        run: |
           cd build-qt-cross
           . ./env.source
           bitbake -c compile qtbase

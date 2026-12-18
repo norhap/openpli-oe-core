@@ -40,3 +40,9 @@ resolved `qtbase` for Duo 4K SE and Ultimo 4K, and checked Duo 4K SE with
 The separate `qt-egl-build.yml` workflow attempts `bitbake -c compile qtbase`
 for Duo 4K SE and checks for an ARM Vu+ EGLFS plugin. Consult the individual
 run before assuming it passed; it neither builds an image nor tests hardware.
+The [first compile attempt](https://github.com/norhap/openpli-oe-core/actions/runs/50371672164)
+failed while fetching a DirectFB driver from a nonexistent archive path,
+before the Qt compile could be verified. The branch now uses the corrected
+OpenPLi archive path over HTTPS. The Duo 4K SE archive downloaded from that
+path matched the existing recipe's SHA-256; a new CI run must still verify the
+fetch and the subsequent compilation.
