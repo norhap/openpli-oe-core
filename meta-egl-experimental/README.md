@@ -37,3 +37,6 @@ as Enigma2's output or change Qt's default platform. A
 [CI metadata check](https://github.com/norhap/openpli-oe-core/actions/runs/50369032848)
 resolved `qtbase` for Duo 4K SE and Ultimo 4K, and checked Duo 4K SE with
 `vu-eglfs` removed. It did not compile Qt, build an image or test a receiver.
+The separate `qt-egl-build.yml` workflow attempts `bitbake -c compile qtbase`
+for Duo 4K SE and checks for an ARM Vu+ EGLFS plugin. Consult the individual
+run before assuming it passed; it neither builds an image nor tests hardware.
