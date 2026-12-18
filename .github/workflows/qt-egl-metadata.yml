@@ -1,0 +1,103 @@
+name: Experimental Qt EGLFS metadata
+
+on:
+  push:
+    branches: [egl-qt-metadata-456575cb]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: vuduo4kse
+            vu_feature: enabled
+          - machine: vuultimo4k
+            vu_feature: enabled
+          - machine: vuduo4kse
+            vu_feature: disabled
+    env:
+      MACHINE: ${{ matrix.machine }}
+      VU_FEATURE: ${{ matrix.vu_feature }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Install BitBake host tools
+        run: |
+          sudo apt-get -q update
+          sudo apt-get install -y build-essential chrpath cpio diffstat file gawk gettext git \
+            iputils-ping locales python3-git python3-jinja2 python3-pexpect \
+            python3-setuptools python3-subunit socat subversion texinfo unzip wget xz-utils zstd lz4
+      - name: Check Qt metadata without building an image
+        run: |
+          make BUILD_DIR="$PWD/build-qt-metadata" init
+          cd build-qt-metadata
+          . ./env.source
+          if [ "$VU_FEATURE" = disabled ]; then
+            printf '%s\n' 'MACHINE_FEATURES:remove = "vu-eglfs"' >> conf/local.conf
+          fi
+          if ! bitbake -e qtbase > "$RUNNER_TEMP/qtbase.env" 2>&1; then
+            tail -n 100 "$RUNNER_TEMP/qtbase.env"
+            exit 1
+          fi
+          python3 - "$RUNNER_TEMP/qtbase.env" <<'PY'
+          import os
+          import sys
+
+          values = {}
+          with open(sys.argv[1], encoding="utf-8") as envfile:
+              for line in envfile:
+                  key, separator, value = line.rstrip("\n").partition("=")
+                  if separator and key in {
+                      "DEPENDS", "RDEPENDS:qtbase", "MACHINE_FEATURES",
+                      "PACKAGECONFIG", "SET_QT_QPA_EGLFS_INTEGRATION", "SRC_URI"
+                  }:
+                      if not (value.startswith('"') and value.endswith('"')):
+                          raise ValueError(f"Unexpected BitBake output for {key}")
+                      values[key] = value[1:-1]
+
+          required = {
+              "DEPENDS", "RDEPENDS:qtbase", "MACHINE_FEATURES", "PACKAGECONFIG",
+              "SET_QT_QPA_EGLFS_INTEGRATION", "SRC_URI"
+          }
+          missing = required - values.keys()
+          if missing:
+              raise ValueError(f"Missing BitBake variables: {sorted(missing)}")
+          depends = set(values["DEPENDS"].split())
+          runtime = set(values["RDEPENDS:qtbase"].split())
+          features = set(values["MACHINE_FEATURES"].split())
+          packageconfig = set(values["PACKAGECONFIG"].split())
+          integration = values["SET_QT_QPA_EGLFS_INTEGRATION"]
+          patch = "0001-Add-eglfs-libvupl-support-for-INTEGRITY.patch" in values["SRC_URI"]
+          enabled = os.environ["VU_FEATURE"] == "enabled"
+          gpu_package = "libgles-" + os.environ["MACHINE"]
+
+          if "zstd" not in depends or "zstdlibvupl" in depends or "libgles" in depends | runtime:
+              raise ValueError(f"Invalid Qt dependencies: {depends}, {runtime}")
+          if enabled:
+              if "vu-eglfs" not in features or not {"libvupl", gpu_package} <= depends:
+                  raise ValueError(f"Missing Vu+ build dependencies: {features}, {depends}")
+              if not {"libvupl", gpu_package} <= runtime:
+                  raise ValueError(f"Missing Vu+ runtime dependencies: {runtime}")
+              if integration != "eglfs_libvupl" or not patch or not {"gles2", "eglfs"} <= packageconfig:
+                  raise ValueError(f"Unexpected Vu+ EGLFS metadata: {integration}, {patch}, {packageconfig}")
+          else:
+              if "vu-eglfs" in features or {"libvupl", gpu_package} & (depends | runtime):
+                  raise ValueError(f"Unexpected Vu+ dependencies with feature disabled: {features}, {depends}, {runtime}")
+              if integration or patch:
+                  raise ValueError(f"Unexpected Vu+ integration with feature disabled: {integration}, {patch}")
+
+          print("Machine:", os.environ["MACHINE"], "vu-eglfs:", os.environ["VU_FEATURE"])
+          print("DEPENDS:", values["DEPENDS"])
+          print("RDEPENDS:qtbase:", values["RDEPENDS:qtbase"])
+          print("Qt EGLFS integration:", integration or "(empty)")
+          print("Vu+ EGLFS patch selected:", patch)
+          PY
