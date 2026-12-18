@@ -28,3 +28,12 @@ This preparation is not proof of a successful cross-build or a working NXPL
 ABI. Do not install an experimental build on a receiver before resolving build
 errors and planning a recoverable device test. The fallback and main EGL output
 are not connected.
+
+On the separate `egl-qt-metadata-456575cb` branch, the Qt recipe also corrects
+the Vu+ EGLFS dependency names and device-integration selection when
+`vu-eglfs` is enabled. This Qt change is in the build metadata itself, not
+conditional on adding this experimental Enigma2 layer; it does not select EGL
+as Enigma2's output or change Qt's default platform. A
+[CI metadata check](https://github.com/norhap/openpli-oe-core/actions/runs/50369032848)
+resolved `qtbase` for Duo 4K SE and Ultimo 4K, and checked Duo 4K SE with
+`vu-eglfs` removed. It did not compile Qt, build an image or test a receiver.
