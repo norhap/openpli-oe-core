@@ -5,6 +5,9 @@ the Enigma2 `egl` branch, supplies its additional build dependencies, and
 enables the experimental GLES and Vu+ NXPL code. It omits the Wrynose
 `About.py` patch because that patch targets a different source tree. No EGL
 output is selected; the normal framebuffer remains active.
+The experimental Enigma2 source requires GStreamer 1.0 and its base plugins
+at build time; this layer supplies those dependencies and selects version 1.0
+for configure.
 
 Use a **separate build directory** on the Linux build host. From the root of
 this repository:

@@ -7,5 +7,5 @@ SRCREV:pn-enigma2 = "${EGL_ENIGMA2_SRCREV}"
 # The Wrynose About.py patch targets a different Enigma2 and cannot apply here.
 SRC_URI = "git://github.com/norhap/enigma2.git;protocol=https;branch=${ENIGMA2_BRANCH}"
 
-DEPENDS:append = " harfbuzz libwebp curl virtual/egl virtual/libgles2"
-EXTRA_OECONF:append = " --enable-gles-shaders --enable-vuplus-egl-provider --disable-egl-native-tests"
+DEPENDS:append = " harfbuzz libwebp curl gstreamer1.0 gstreamer1.0-plugins-base virtual/egl virtual/libgles2"
+EXTRA_OECONF:append = " --with-gstversion=1.0 --enable-gles-shaders --enable-vuplus-egl-provider --disable-egl-native-tests"
