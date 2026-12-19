@@ -7,6 +7,7 @@ on:
       - .github/workflows/qt-egl-build.yml
       - meta-openpli/recipes-graphics/directfb/directfb-vuplus_1.7.7.inc
       - meta-openpli/recipes-qt/qt5/qtbase_git.bbappend
+      - meta-openpli/recipes-qt/qt5/qtbase-git/0001-Add-eglfs-libvupl-support-for-INTEGRITY.patch
   workflow_dispatch:
 
 permissions:
@@ -47,6 +48,11 @@ jobs:
             echo 'Retrying after a network connection timeout'
             sleep 15
           done
+      - name: Configure Qt for Vu+
+        run: |
+          cd build-qt-cross
+          . ./env.source
+          bitbake -c configure qtbase
       - name: Cross-compile Qt
         run: |
           cd build-qt-cross

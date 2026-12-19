@@ -51,3 +51,9 @@ The [next attempt](https://github.com/norhap/openpli-oe-core/actions/runs/504021
 stopped during metadata parsing because a GitHub connection for an unrelated
 plugin timed out. The workflow retries the fetch once for that timeout; other
 errors and a second failure remain fatal.
+The [next compile run](https://github.com/norhap/openpli-oe-core/actions/runs/50403605073)
+passed the DirectFB fetch but failed Qt configuration because its Vu+ test
+referenced a library declared under `features` instead of `libraries`. The
+branch moves that declaration; the updated patch was applied and checked
+against the pinned Qt source. A new cross-build is still required to verify
+configuration, linking and generation of the plugin.
