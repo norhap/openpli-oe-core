@@ -59,6 +59,7 @@ HAVE_SCART_YUV = "${@bb.utils.contains("MACHINE_FEATURES", "SCART-YUV", "True", 
 HAVE_YUV = "${@bb.utils.contains('MACHINE_FEATURES', 'YUV', 'True' , 'False', d)}"
 HAVE_RCA = "${@bb.utils.contains("MACHINE_FEATURES", "RCA", "True", "False", d)}"
 HAVE_DVI = "${@bb.utils.contains('MACHINE_FEATURES', 'DVI', 'True' , 'False', d)}"
+E2_EGL = "${@bb.utils.contains('MACHINE_FEATURES', 'gles', 'True' , 'False', d)}"
 
 #Display type
 DISPLAY_TYPE = "\
@@ -291,6 +292,7 @@ do_install() {
 	printf "wwol=${HAVE_WWOL}\n" >> ${D}${INFOFILE}
 	printf "yocto='${OE_VERSION}'\n" >> ${D}${INFOFILE}
 	printf "yuv=${HAVE_YUV}\n" >> ${D}${INFOFILE}
+	printf "e2egl=${E2_EGL}\n" >> ${D}${INFOFILE}	
 	printf "checksum=%s\n" $(md5sum "${D}${INFOFILE}" | awk '{print $1}') >> ${D}${INFOFILE}
 }
 
