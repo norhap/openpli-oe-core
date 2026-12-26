@@ -1,0 +1,27 @@
+#!/bin/sh
+case "$1" in
+start)
+	start-stop-daemon -S -b -x /usr/bin/mgcamd
+	;;
+stop)
+	exec start-stop-daemon -K -R 2 -x /usr/bin/mgcamd
+	sleep 1
+	kill -9 mgcamd 2>/dev/null
+	rm -f /tmp/ecm0.info /tmp/ecm.info /tmp/ecm1.info
+	;;
+restart|reload)
+	$0 stop
+	$0 start
+	;;
+version)
+	echo "1.38"
+	;;
+info)
+	echo "mgcamd"
+	;;
+*)
+	echo "Usage: $0 start|stop|restart|version|info"
+	exit 1
+	;;
+esac
+exit 0

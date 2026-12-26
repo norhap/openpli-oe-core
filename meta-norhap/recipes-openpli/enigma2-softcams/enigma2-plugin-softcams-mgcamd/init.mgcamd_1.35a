@@ -1,0 +1,29 @@
+#!/bin/sh
+case "$1" in
+start)
+	rm -rf /tmp/ecm0.info /tmp/ecm.info /tmp/ecm1.info 2>/dev/null
+	sleep 2 ; start-stop-daemon -S -b -x /usr/bin/env LD_PRELOAD=/usr/local/lib/libcrypto.so.1.0.0 /usr/bin/mgcamd_1.35a
+	;;
+stop)
+	exec start-stop-daemon -K -R 2 -x /usr/bin/mgcamd_1.35a
+	sleep 1
+	killall -9 mgcamd_1.35a 2>/dev/null
+	rm -rf /tmp/ecm0.info /tmp/ecm.info /tmp/ecm1.info 2>/dev/null
+	;;
+restart|reload)
+	$0 stop
+	sleep 2
+	$0 start
+	;;
+version)
+	echo "1.35a"
+	;;
+info)
+	echo "mgcamd_1.35a"
+	;;
+*)
+	echo "Usage: $0 start|stop|restart|version|info"
+	exit 1
+	;;
+esac
+exit 0

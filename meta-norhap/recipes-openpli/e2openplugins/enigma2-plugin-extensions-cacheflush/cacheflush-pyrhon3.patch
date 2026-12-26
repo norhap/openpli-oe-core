@@ -1,0 +1,44 @@
+diff --git a/plugin/plugin.py b/plugin/plugin.py
+index e46d67d..fd4487d 100644
+--- a/plugin/plugin.py
++++ b/plugin/plugin.py
+@@ -28,12 +28,12 @@ from Plugins.Plugin import PluginDescriptor
+ from Components.config import ConfigSubsection, config, ConfigSelection
+ 
+ config.plugins.CacheFlush = ConfigSubsection()
+-config.plugins.CacheFlush.where = ConfigSelection(default = "0", choices = [("0", _("plugins")), ("1", _("menu-system")), ("2", _("extensions")), ("3", _("event info"))])
++config.plugins.CacheFlush.where = ConfigSelection(default="1", choices=[("0", _("plugins")), ("1", _("menu-system")), ("2", _("extensions")), ("3", _("event info"))])
+ 
+ def startSetup(menuid, **kwargs):
+ 	if menuid != "system":
+ 		return [ ]
+-	return [(_("Setup CacheFlush"), main, "CacheFlush", None)]
++	return [(_("Ajustes CacheFlush"), main, "CacheFlush", None)]
+ 
+ def sessionAutostart(reason, **kwargs):
+ 	if reason == 0:
+diff --git a/plugin/ui.py b/plugin/ui.py
+index 1e67f53..c2d5421 100644
+--- a/plugin/ui.py
++++ b/plugin/ui.py
+@@ -18,9 +18,9 @@ HD = False
+ if getDesktop(0).size().width() >= 1280:
+ 	HD = True
+ 
+-config.plugins.CacheFlush.enable = ConfigYesNo(default = False)
++config.plugins.CacheFlush.enable = ConfigYesNo(default=True)
+ config.plugins.CacheFlush.type = ConfigSelection(default = "3", choices = [("1", _("pagecache")), ("2", _("dentries and inodes")), ("3", _("pagecache, dentries and inodes"))])
+-config.plugins.CacheFlush.sync = ConfigYesNo(default = False)
++config.plugins.CacheFlush.sync = ConfigYesNo(default=True)
+ 
+ NGETTEXT = False
+ try:	# can be used ngettext ?
+@@ -35,7 +35,7 @@ for i in range(5, 151, 5):
+ 	else:
+ 		choicelist.append(("%d" % i))
+ config.plugins.CacheFlush.timeout = ConfigSelection(default = "30", choices = choicelist)
+-config.plugins.CacheFlush.scrinfo = ConfigYesNo(default = True)
++config.plugins.CacheFlush.scrinfo = ConfigYesNo(default=False)
+ choicelist = []
+ for i in range(1, 11):
+ 	if NGETTEXT:

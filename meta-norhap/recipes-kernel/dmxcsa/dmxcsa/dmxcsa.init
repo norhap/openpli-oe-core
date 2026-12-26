@@ -1,0 +1,16 @@
+#!/bin/sh
+
+[ "$1" = start ] || exit 0
+
+i=0
+while [ ! -e /dev/dvb/adapter0/demux0 ] && [ "$i" -lt 30 ]; do
+    sleep 1
+    i=$((i + 1))
+done
+
+if [ ! -e /dev/dvb/adapter0/demux0 ]; then
+    echo "dmxcsa: DVB demux not available after 30 seconds" >&2
+    exit 1
+fi
+
+modprobe dmxcsa

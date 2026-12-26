@@ -1,0 +1,37 @@
+SUMMARY = "Imports xmltv files into the EPG cache of enigma2"
+MAINTAINER = "oe-alliance"
+
+LICENSE = "GPL-2.0-only"
+LIC_FILES_CHKSUM = "file://../etc/epgimport/readme.txt;startline=1;endline=4;md5=c162054328d930d453543efef81be1d8"
+
+inherit gitpkgv gettext python3native python3-compileall
+
+SRCREV = "${AUTOREV}"
+
+PV = "1.0+git${SRCPV}"
+PKGV = "1.0+git${GITPKGV}"
+
+SRC_URI = "git://github.com/oe-alliance/XMLTV-Import.git;protocol=https;branch=master"
+
+S = "${UNPACKDIR}/${BP}/src"
+
+inherit setuptools3-openplugins
+
+RDEPENDS:${PN} = "python3-compression python3-shell python3-pkgutil"
+RRECOMMENDS:${PN} = "${PN}-rytec"
+
+PACKAGES = "${PN}-src ${PN}-dbg ${PN}"
+
+PLUGIN = "EPGImport"
+
+FILES:${PN} = "${libdir}/enigma2/python/Plugins/Extensions/${PLUGIN}/ /etc"
+FILES:${PN}-dbg = "${libdir}/enigma2/python/Plugins/Extensions/${PLUGIN}/.debug /usr/src/debug"
+
+# skip this!
+install_egg_info() {
+}
+
+do_install:prepend (){
+	install -d ${D}/${sysconfdir}/epgimport
+	install -m 755 ${S}/../etc/epgimport/readme.txt ${D}${sysconfdir}/epgimport/readme.txt
+}

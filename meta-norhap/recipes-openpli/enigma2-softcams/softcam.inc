@@ -1,0 +1,105 @@
+# To create a softcam:
+# - install binary to /usr/bin/
+# - install other stuff wherever you need it
+# - fill in (mandatory)
+#   CAMNAME: Name of softcam, preferably matches /usr/bin name
+# - fill in (optional)
+#   CAMSTART: Command to start the softcam, default to /usr/bin/${CAMNAME}
+#   CAMSTOP: Command to stop the softcam, default to killall ${CAMNAME}
+# Instead of CAMSTART/CAMSTOP, you can create an init.d script called init.${CAMNAME}
+
+LICENSE = "CLOSED"
+
+FILES:${PN} = "${bindir} ${sysconfdir}"
+
+RDEPENDS:${PN} += "softcam-support"
+INSANE_SKIP:${PN} += "already-stripped"
+
+CAMLINK = "/etc/init.d/softcam"
+CAMPATH = "/etc/init.d/softcam.${CAMNAME}"
+PATHSOFTCAMS = "/usr/softcams"
+
+CAMSTART ?= "exec start-stop-daemon -S -x /usr/bin/${CAMNAME}"
+CAMSTOP  ?= "killall -9 ${CAMNAME} > /dev/null 2>&1"
+
+# Generate a simplistic standard init script
+# (sorry for the sleep 1, but start-stop-daemon -R does not work as advertised)
+do_compile:append () {
+	if [ ! -f init.${CAMNAME} ]
+	then
+		cat > init.${CAMNAME} << EOF
+#!/bin/sh
+case "\$1" in
+start)
+	ulimit -s 1024
+	${CAMSTART}
+	;;
+stop)
+	${CAMSTOP}
+	;;
+restart|reload)
+	\$0 stop
+	sleep 1
+	\$0 start
+	;;
+version)
+	echo "${PV}"
+	;;
+info)
+	echo "${CAMNAME} ${PV}"
+	;;
+*)
+	echo "Usage: \$0 start|stop|restart"
+	exit 1
+	;;
+esac
+exit 0
+EOF
+
+	fi
+}
+
+# Install routine, should be ok for most cams.
+do_install:append () {
+	install -d ${D}${sysconfdir}/init.d
+	install -m 755 ${S}/init.${CAMNAME} ${D}${sysconfdir}/init.d/softcam.${CAMNAME}
+}
+
+# If no cam selected yet, install and start this cam (and don't start it on the build host).
+pkg_postinst:${PN}:append () {
+	if [ ! -e "$D${PATHSOFTCAMS}" ]
+	then	
+		mkdir -p "$D${PATHSOFTCAMS}"
+	fi		
+	if [ ! -e "$D${PATHSOFTCAMS}/${CAMNAME}" ]
+	then	
+		ln -s "${bindir}/${CAMNAME}" "$D${PATHSOFTCAMS}/${CAMNAME}"
+	fi		
+	if [ ! -e "$D${CAMLINK}" ] || [ "$D/etc/init.d/softcam.None" = "`readlink -f $D${CAMLINK}`" ]
+	then
+		rm -f "$D${CAMLINK}"
+		ln -s "softcam.${CAMNAME}" "$D${CAMLINK}"
+		echo "Switching default softcam to ${CAMNAME}"
+	fi
+	if [ "${CAMPATH}" = "`readlink -f $D${CAMLINK}`" ]
+	then
+		echo "Softcam is selected as default, (re)starting ${CAMNAME}"
+		${CAMPATH} restart
+	fi
+}
+
+# Stop this cam (if running), and move softlink to None if we're the current cam
+pkg_prerm:${PN}:prepend () {
+	rm -f "$D${PATHSOFTCAMS}/${CAMNAME}"
+	if [ "x$D" == "x" ]; then
+		${CAMPATH} stop 2>/dev/null || true
+	fi
+	OLDLINK="`readlink -f $D${CAMLINK}`" 2>/dev/null
+	if [ "${OLDLINK}" == "$D${CAMPATH}" -a -f $D${CAMLINK}.None ]
+	then
+		echo "${CAMNAME} was selected, now selecting None as softcam"
+		rm -f "$D${CAMLINK}"
+		ln -s "softcam.None" "$D${CAMLINK}"
+	fi
+	exit 0
+}
