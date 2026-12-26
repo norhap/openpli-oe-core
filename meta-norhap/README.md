@@ -29,6 +29,11 @@ local configuration. Do not enable the old `meta-egl-experimental` layer.
 Without that include, the framebuffer configuration does not request the
 `gles` machine feature.
 
+The same optional include also prepares `vuuno4kse` and `vuultimo4k` with the
+same EGL settings. These two models have not yet been built or tested with
+this configuration; validate their drivers and receiver behavior separately.
+It does not enable GLES on other Vu+ models or the HiSilicon `sf8008`.
+
 The customised recipes override their upstream counterparts, so changes to
 those upstream recipes must be reviewed when updating Wrynose. Source
 revisions using `AUTOREV` are not reproducible pins.
