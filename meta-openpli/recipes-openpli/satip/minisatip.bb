@@ -24,6 +24,8 @@ INITSCRIPT_PARAMS = "defaults 80"
 
 EXTRA_OECONF = "--disable-netcv"
 
+EXTRA_OECMAKE:append = "-DFETCHCONTENT_FULLY_DISCONNECTED=OFF"
+
 do_configure:prepend () {
 }
 
