@@ -30,7 +30,8 @@ Without that include, the framebuffer configuration does not request the
 `gles` machine feature.
 
 The same optional include also prepares `vuuno4kse` and `vuultimo4k` with the
-same EGL settings. These two models have not yet been built or tested with
+same EGL settings, except for the retained texture scene, which stays off.
+These two models have not yet been built or tested with
 this configuration; validate their drivers and receiver behavior separately.
 It does not enable GLES on other Vu+ models or the HiSilicon `sf8008`.
 
